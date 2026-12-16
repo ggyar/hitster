@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HITLINE – Musik-Zeitreise</title>
+<meta name="claude:search" content="HITLINE ist ein Musik-Partyspiel im Stil von Hitster: Songs anhören und die Karten in der eigenen Zeitleiste nach Erscheinungsjahr einordnen. Mit Spielmodi Original, Profi, Experte und Team, Tokens zum Klauen, Überspringen und Kaufen sowie gedruckten QR-Karten. Mitspieler können per QR-Code einem Raum beitreten. Dunkles Party-Design mit Vinyl-Schallplatte und bunten Jahrzehnt-Farben.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0820;--bg2:#170f33;--panel:#1d1540;--line:#2e2560;--ink:#fff;--mut:#bdb4e0;--pink:#ff3d7f;--cyan:#22d3ee;--yel:#ffd43b;--lime:#a3e635;--d:'Unbounded',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+h1,h2,h3{font-family:var(--d);line-height:1.05;margin:0}
+a{color:var(--cyan)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;max-width:1240px;margin:0 auto}
+.logo{font-family:var(--d);font-weight:900;font-size:20px;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.logo i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,var(--pink) 0 22%,#0b0b0b 24% 100%);box-shadow:0 0 0 2px #2a2a2a inset}
+.live{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.live b{width:8px;height:8px;border-radius:50%;background:#555}
+.live.on b{background:var(--lime);box-shadow:0 0 10px var(--lime)}
+main{max-width:1240px;margin:0 auto;padding:0 16px 40px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 20px;border-radius:999px;font-weight:800;background:var(--panel);border:2px solid var(--line);text-decoration:none;color:var(--ink);transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn.p{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn.y{background:var(--yel);border-color:var(--yel);color:#1a1000}
+.btn.c{background:var(--cyan);border-color:var(--cyan);color:#00222a}
+.btn.big{min-height:60px;font-size:18px;padding:14px 28px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mut{color:var(--mut)}
+.small{font-size:13px}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:24px;padding:20px}
+</style>
+<header class="top">
+  <div class="logo"><i></i>HITLINE</div>
+  <div class="live" id="live"><b></b><span>Offline-Modus</span></div>
+</header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;padding:12px 0 24px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero .vwrap{order:-1;width:100%;max-width:280px;margin:0 auto}}
+.hero h1{font-size:clamp(44px,9vw,92px);font-weight:900;letter-spacing:-.01em;text-shadow:4px 4px 0 var(--pink),8px 8px 0 var(--cyan)}
+.hero p{font-size:17px;color:var(--mut);max-width:52ch;margin:18px 0 22px}
+.vinyl{position:relative;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%,#0b0b0b 0 3%,var(--yel) 3.2% 14%,var(--pink) 14.2% 22%,#0b0b0b 22.4% 23%,transparent 23.2%),repeating-radial-gradient(circle at 50% 50%,#121212 0 2px,#1c1c1c 2px 3px,#141414 3px 5px);box-shadow:0 30px 80px rgba(255,61,127,.25),0 0 0 6px #0a0a0a,0 0 0 8px #2b2b2b}
+.vinyl::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 40deg,rgba(255,255,255,.14) 55deg,transparent 75deg 210deg,rgba(255,255,255,.09) 230deg,transparent 250deg)}
+.vinyl.on{animation:spin 1.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.vlabel{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--d);font-weight:900;color:#1a1000;font-size:clamp(14px,3.2vw,22px)}
+.ribbon{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-radius:16px;overflow:hidden;margin:8px 0 26px}
+.ribbon span{padding:10px 4px;text-align:center;font-family:var(--d);font-weight:800;font-size:clamp(11px,2.4vw,15px);color:#120a1e}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.tile{text-align:left;border-radius:22px;padding:20px;background:var(--panel);border:2px solid var(--line);display:grid;gap:6px;min-height:130px;align-content:start;color:var(--ink);text-decoration:none}
+.tile b{font-family:var(--d);font-size:19px}
+.tile span{color:var(--mut);font-size:15px}
+.tile.p{background:var(--pink);border-color:var(--pink)}.tile.p span{color:#ffe3ec}
+.tile.c{background:var(--cyan);border-color:var(--cyan);color:#00222a}.tile.c span{color:#004450}
+.tile.y{background:var(--yel);border-color:var(--yel);color:#1a1000}.tile.y span{color:#5a4500}
+</style>
+<main id="app">
+  <section class="hero">
+    <div>
+      <h1>HITLINE</h1>
+      <p>Hör den Song, rate das Jahr und lege die Karte an die richtige Stelle deiner Zeitleiste. Wer zuerst 10 Karten richtig einsortiert hat, gewinnt.</p>
+      <div class="row"><button class="btn p big" data-a="setup">Neues Spiel</button><button class="btn big" data-a="cards">Mit gedruckten Karten</button></div>
+    </div>
+    <div class="vwrap"><div class="vinyl on"><div class="vlabel">241</div></div></div>
+  </section>
+</main>
+
+<style>
+/* game */
+.board{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scroll-snap-type:x proximity}
+.chip{flex:none;border-radius:16px;padding:10px 14px;background:var(--panel);border:2px solid var(--line);min-width:120px;scroll-snap-align:start}
+.chip.on{border-color:var(--yel);box-shadow:0 0 0 3px rgba(255,212,59,.25)}
+.chip b{display:block;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.chip small{color:var(--mut);font-size:13px}
+.stage{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:22px;align-items:center;margin:8px 0 18px}
+@media(max-width:640px){.stage{grid-template-columns:minmax(0,1fr)}.stage .vinyl{width:100%;max-width:170px;margin:0 auto}}
+.who{font-family:var(--d);font-size:clamp(26px,5vw,40px);font-weight:900}
+.who em{font-style:normal;color:var(--yel)}
+.play{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tl{display:flex;align-items:stretch;gap:6px;overflow-x:auto;padding:14px 4px 18px;background:var(--bg2);border:1px solid var(--line);border-radius:22px;scroll-snap-type:x proximity}
+.sc{flex:none;width:108px;min-height:132px;border-radius:16px;padding:10px;background:var(--c);color:#120a1e;display:flex;flex-direction:column;gap:4px;scroll-snap-align:center}
+.sc b{font-family:var(--d);font-size:26px;font-weight:900;line-height:1}
+.sc span{font-weight:800;font-size:13px;line-height:1.2}
+.sc i{font-style:normal;font-size:12px;line-height:1.2;opacity:.85}
+.sc.q{background:repeating-linear-gradient(135deg,var(--pink) 0 12px,#ff5a92 12px 24px);color:#fff;align-items:center;justify-content:center;box-shadow:0 0 24px rgba(255,61,127,.6)}
+.sc.q b{font-size:44px}
+.sc.new{outline:4px solid #fff;outline-offset:-4px}
+.slot{flex:none;width:44px;border-radius:14px;border:2px dashed #4b4190;color:var(--mut);font-size:24px;font-weight:800;display:grid;place-items:center;min-height:132px;position:relative}
+.slot.go{border-color:var(--yel);color:var(--yel);background:rgba(255,212,59,.08)}
+.slot.st{border-style:solid;border-color:var(--cyan);color:var(--cyan)}
+.slot .tag{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:10px;background:var(--cyan);color:#00222a;border-radius:8px;padding:1px 5px;white-space:nowrap}
+.slot.ok{border-color:var(--lime);color:var(--lime)}
+.acts{display:grid;gap:14px;margin-top:16px}
+.tog{display:flex;flex-wrap:wrap;gap:8px}
+.tog button{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--panel);font-weight:700}
+.tog button.on{background:var(--lime);border-color:var(--lime);color:#122000}
+.res{font-family:var(--d);font-size:clamp(22px,4.5vw,34px);font-weight:900}
+.res.good{color:var(--lime)}.res.bad{color:var(--pink)}
+.flip{perspective:900px;width:200px;height:240px;margin:0 auto}
+.flip>div{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.flip.done>div{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;border-radius:22px;backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:16px}
+.flip .f{background:repeating-linear-gradient(135deg,var(--pink) 0 14px,#ff5a92 14px 28px);font-family:var(--d);font-size:64px;font-weight:900}
+.flip .b{transform:rotateY(180deg);background:var(--c);color:#120a1e;gap:6px}
+.flip .b b{font-family:var(--d);font-size:58px;font-weight:900;line-height:1}
+.flip .b span{font-weight:800;font-size:16px;line-height:1.2}
+.flip .b i{font-style:normal;font-size:14px}
+.timer{font-family:var(--d);font-weight:900;font-size:22px;color:var(--yel)}
+.foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px;border-top:1px solid var(--line);padding-top:16px}
+.foot .btn{min-height:44px;font-size:14px;padding:8px 14px}
+</style>
+
+<style>
+/* setup, lists, modal */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.h2{font-size:clamp(28px,5vw,40px);font-weight:900;margin:6px 0 16px}
+label.f{display:grid;gap:6px;font-weight:700}
+input.t{width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:10px 14px;font-size:16px}
+.plist{display:grid;gap:8px;margin:12px 0}
+.prow{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:14px;padding:8px 8px 8px 14px}
+.prow b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .x{width:40px;height:40px;border-radius:12px;background:var(--bg);font-weight:800}
+.badge{font-size:11px;background:var(--cyan);color:#00222a;border-radius:8px;padding:2px 6px;font-weight:800}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.seg button{text-align:left;border-radius:16px;padding:12px;border:2px solid var(--line);background:var(--panel);display:grid;gap:2px}
+.seg button b{font-weight:800}
+.seg button small{color:var(--mut);font-size:13px;line-height:1.3}
+.seg button.on{border-color:var(--yel);background:#2a2150}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:44px;height:44px;border-radius:12px;background:var(--panel);border:2px solid var(--line);font-size:22px;font-weight:800}
+.step output{font-family:var(--d);font-size:22px;min-width:2.2ch;text-align:center}
+.qr{background:#fff;border-radius:18px;padding:10px;width:min(100%,220px);aspect-ratio:1}
+.qr svg{width:100%;height:100%;display:block}
+.code{font-family:var(--d);font-size:30px;letter-spacing:.12em;color:var(--yel)}
+.modal{position:fixed;inset:0;background:rgba(5,2,14,.8);display:grid;place-items:center;padding:16px;z-index:20}
+.modal>div{background:var(--bg2);border:1px solid var(--line);border-radius:24px;padding:22px;width:min(100%,460px);max-height:90vh;overflow:auto;display:grid;gap:14px;justify-items:start}
+.songs{display:grid;gap:6px;margin-top:12px}
+.srow{display:grid;grid-template-columns:3.4em 3.4em minmax(0,1fr);gap:10px;align-items:center;padding:8px 12px;background:var(--panel);border-radius:12px}
+.srow b{font-family:var(--d);font-size:14px}
+.srow span{overflow-wrap:anywhere}
+.rules h3{font-size:18px;margin:18px 0 6px;color:var(--yel)}
+.rules p,.rules li{color:#e5e0f7;max-width:70ch}
+canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:30;width:100%;height:100%}
+</style>
+<canvas id="cf"></canvas>
+<div id="modal"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const SONGS = [{"id":1,"t":"Big Log","a":"Robert Plant","y":1983,"q":"Robert Plant Big Log"},{"id":2,"t":"Wind Him Up","a":"Saga","y":1981,"q":"Saga Wind Him Up"},{"id":3,"t":"All Of My Love","a":"Destiny","y":2020,"q":"Destiny All Of My Love"},{"id":4,"t":"The Power of Good-Bye","a":"Madonna","y":1998,"q":"Madonna The Power of Good-Bye"},{"id":5,"t":"Nevermind","a":"Dennis Lloyd","y":2016,"q":"Dennis Lloyd Nevermind"},{"id":6,"t":"Alive And Kicking","a":"Simple Minds","y":1985,"q":"Simple Minds Alive And Kicking"},{"id":7,"t":"Coming Around Again","a":"Carly Simon","y":1986,"q":"Carly Simon Coming Around Again"},{"id":8,"t":"Insomnia","a":"Faithless","y":1995,"q":"Faithless Insomnia"},{"id":9,"t":"Waves","a":"Mr. Probz & Robin Schulz","y":2014,"q":"Mr. Probz Waves"},{"id":10,"t":"Nothing Else Matters","a":"Metallica","y":1991,"q":"Metallica Nothing Else Matters"},{"id":11,"t":"The Unforgiven","a":"Metallica","y":1991,"q":"Metallica The Unforgiven"},{"id":12,"t":"Cowboys and Angels","a":"George Michael","y":1991,"q":"George Michael Cowboys and Angels"},{"id":13,"t":"Jesus to a Child","a":"George Michael","y":1996,"q":"George Michael Jesus to a Child"},{"id":14,"t":"She's A River","a":"Simple Minds","y":1995,"q":"Simple Minds She's A River"},{"id":15,"t":"Let There Be Love","a":"Simple Minds","y":1991,"q":"Simple Minds Let There Be Love"},{"id":16,"t":"Hypnotised","a":"Simple Minds","y":1995,"q":"Simple Minds Hypnotised"},{"id":17,"t":"Breakfast In America","a":"Supertramp","y":1979,"q":"Supertramp Breakfast In America"},{"id":18,"t":"Galvanize","a":"The Chemical Brothers & Q-Tip","y":2004,"q":"The Chemical Brothers Galvanize"},{"id":19,"t":"Stranger in Moscow","a":"Michael Jackson","y":1996,"q":"Michael Jackson Stranger in Moscow"},{"id":20,"t":"Dirty Diana","a":"Michael Jackson","y":1988,"q":"Michael Jackson Dirty Diana"},{"id":21,"t":"Man in the Mirror","a":"Michael Jackson","y":1988,"q":"Michael Jackson Man in the Mirror"},{"id":22,"t":"Shape Of My Heart","a":"Sting","y":1993,"q":"Sting Shape Of My Heart"},{"id":23,"t":"Fragile","a":"Sting","y":1987,"q":"Sting Fragile"},{"id":24,"t":"Tilted","a":"Christine and the Queens","y":2015,"q":"Christine and the Queens Tilted"},{"id":25,"t":"Innuendo","a":"Queen","y":1991,"q":"Queen Innuendo"},{"id":26,"t":"Stairway to Heaven","a":"Led Zeppelin","y":1971,"q":"Led Zeppelin Stairway to Heaven"},{"id":27,"t":"Entre dos tierras","a":"Heroes Del Silencio","y":1990,"q":"Heroes Del Silencio Entre dos tierras"},{"id":28,"t":"Show Me Love","a":"Robin S","y":1993,"q":"Robin S Show Me Love"},{"id":29,"t":"Everybody (Backstreet's Back)","a":"Backstreet Boys","y":1997,"q":"Backstreet Boys Everybody (Backstreet's Back)"},{"id":30,"t":"Bohemian Rhapsody","a":"Queen","y":1975,"q":"Queen Bohemian Rhapsody"},{"id":31,"t":"Don't You (Forget About Me)","a":"Simple Minds","y":1985,"q":"Simple Minds Don't You (Forget About Me)"},{"id":32,"t":"Sign Your Name","a":"Terence Trent D'Arby","y":1988,"q":"Sananda Maitreya Sign Your Name"},{"id":33,"t":"It's My Life","a":"Talk Talk","y":1984,"q":"Talk Talk It's My Life"},{"id":34,"t":"Hotel California","a":"Eagles","y":1977,"q":"Eagles Hotel California"},{"id":35,"t":"Smells Like Teen Spirit","a":"Nirvana","y":1991,"q":"Nirvana Smells Like Teen Spirit"},{"id":36,"t":"One","a":"Alanis Morissette","y":1998,"q":"Alanis Morissette One"},{"id":37,"t":"Smooth","a":"Santana & Rob Thomas","y":1999,"q":"Santana Smooth"},{"id":38,"t":"Mr. Jones","a":"Counting Crows","y":1993,"q":"Counting Crows Mr. Jones"},{"id":39,"t":"Wire To Wire","a":"Razorlight","y":2008,"q":"Razorlight Wire To Wire"},{"id":40,"t":"Bitter Sweet Symphony","a":"The Verve","y":1997,"q":"The Verve Bitter Sweet Symphony"},{"id":41,"t":"Ain’t Nobody","a":"Chaka Khan","y":1983,"q":"Chaka Khan Ain’t Nobody"},{"id":42,"t":"Strange Currencies","a":"R.E.M.","y":1995,"q":"R.E.M. Strange Currencies"},{"id":43,"t":"Everybody Hurts","a":"R.E.M.","y":1993,"q":"R.E.M. Everybody Hurts"},{"id":44,"t":"Rhythm Is a Dancer","a":"SNAP!","y":1992,"q":"SNAP! Rhythm Is a Dancer"},{"id":45,"t":"Killing Me Softly With His Song","a":"Fugees & Ms. Lauryn Hill","y":1996,"q":"Fugees Killing Me Softly With His Song"},{"id":46,"t":"Jericho","a":"Simply Red","y":1986,"q":"Simply Red Jericho"},{"id":47,"t":"A Thousand Years","a":"Sting","y":1999,"q":"Sting A Thousand Years"},{"id":48,"t":"Woman In Chains","a":"Tears For Fears & Oleta Adams","y":1989,"q":"Tears For Fears Woman In Chains"},{"id":49,"t":"Hallelujah","a":"Pentatonix","y":2016,"q":"Pentatonix Hallelujah"},{"id":50,"t":"Someone Better","a":"Paula Dalla Corte, Rea Garvey & Samu Haber","y":2020,"q":"Paula Dalla Corte Someone Better"},{"id":51,"t":"The A-Team","a":"Ed Sheeran","y":2011,"q":"Ed Sheeran The A-Team"},{"id":52,"t":"Shape of You","a":"Ed Sheeran","y":2017,"q":"Ed Sheeran Shape of You"},{"id":53,"t":"Lego House","a":"Ed Sheeran","y":2011,"q":"Ed Sheeran Lego House"},{"id":54,"t":"Perfect","a":"Ed Sheeran","y":2017,"q":"Ed Sheeran Perfect"},{"id":55,"t":"Give Me Love","a":"Ed Sheeran","y":2012,"q":"Ed Sheeran Give Me Love"},{"id":56,"t":"Small Bump","a":"Ed Sheeran","y":2011,"q":"Ed Sheeran Small Bump"},{"id":57,"t":"Beautiful People","a":"Ed Sheeran & Khalid","y":2019,"q":"Ed Sheeran Beautiful People"},{"id":58,"t":"South of the Border","a":"Ed Sheeran, Camila Cabello & Cardi B","y":2019,"q":"Ed Sheeran South of the Border"},{"id":59,"t":"I Don't Care","a":"Ed Sheeran & Justin Bieber","y":2019,"q":"Ed Sheeran I Don't Care"},{"id":60,"t":"lovely","a":"Billie Eilish & Khalid","y":2018,"q":"Billie Eilish lovely"},{"id":61,"t":"bad guy","a":"Billie Eilish","y":2019,"q":"Billie Eilish bad guy"},{"id":62,"t":"everything i wanted","a":"Billie Eilish","y":2019,"q":"Billie Eilish everything i wanted"},{"id":63,"t":"when the party's over","a":"Billie Eilish","y":2018,"q":"Billie Eilish when the party's over"},{"id":64,"t":"Bored","a":"Billie Eilish","y":2017,"q":"Billie Eilish Bored"},{"id":65,"t":"hostage","a":"Billie Eilish","y":2017,"q":"Billie Eilish hostage"},{"id":66,"t":"Control","a":"Zoe Wees","y":2020,"q":"Zoe Wees Control"},{"id":67,"t":"Love Me Like You Do","a":"Ellie Goulding","y":2015,"q":"Ellie Goulding Love Me Like You Do"},{"id":68,"t":"Lights","a":"Ellie Goulding","y":2011,"q":"Ellie Goulding Lights"},{"id":69,"t":"Adventure of a Lifetime","a":"Coldplay","y":2015,"q":"Coldplay Adventure of a Lifetime"},{"id":70,"t":"Paradise","a":"Coldplay","y":2011,"q":"Coldplay Paradise"},{"id":71,"t":"Oceans","a":"Pearl Jam","y":1991,"q":"Pearl Jam Oceans"},{"id":72,"t":"Alive","a":"Pearl Jam","y":1991,"q":"Pearl Jam Alive"},{"id":73,"t":"Black","a":"Pearl Jam","y":1991,"q":"Pearl Jam Black"},{"id":74,"t":"Indifference","a":"Pearl Jam","y":1993,"q":"Pearl Jam Indifference"},{"id":75,"t":"Better Man","a":"Pearl Jam","y":1994,"q":"Pearl Jam Better Man"},{"id":76,"t":"Just Breathe","a":"Pearl Jam","y":2009,"q":"Pearl Jam Just Breathe"},{"id":77,"t":"Yellow Ledbetter","a":"Pearl Jam","y":1992,"q":"Pearl Jam Yellow Ledbetter"},{"id":78,"t":"Sunrise","a":"Simply Red","y":2003,"q":"Simply Red Sunrise"},{"id":79,"t":"Fake","a":"Simply Red","y":2003,"q":"Simply Red Fake"},{"id":80,"t":"Tonight","a":"Simply Red & Mousse T.","y":2019,"q":"Simply Red & Mousse T. Tonight"},{"id":81,"t":"Living in Another World","a":"Talk Talk","y":1986,"q":"Talk Talk Living in Another World"},{"id":82,"t":"Afterglow","a":"Ed Sheeran","y":2020,"q":"Ed Sheeran Afterglow"},{"id":83,"t":"Best Part of Me","a":"Ed Sheeran & Yebba","y":2019,"q":"Ed Sheeran Best Part of Me"},{"id":84,"t":"I See Fire","a":"Ed Sheeran","y":2013,"q":"Ed Sheeran I See Fire"},{"id":85,"t":"Perfect Duet","a":"Ed Sheeran & Beyoncé","y":2017,"q":"Ed Sheeran Perfect Duet"},{"id":86,"t":"Bloodstream","a":"Ed Sheeran","y":2014,"q":"Ed Sheeran Bloodstream"},{"id":87,"t":"It Runs Through Me","a":"Tom Misch & De La Soul","y":2018,"q":"Tom Misch It Runs Through Me"},{"id":88,"t":"Frozen","a":"Madonna","y":1998,"q":"Madonna Frozen"},{"id":89,"t":"Perfect Love","a":"Simply Red","y":2005,"q":"Simply Red Perfect Love"},{"id":90,"t":"Something Got Me Started","a":"Simply Red","y":1991,"q":"Simply Red Something Got Me Started"},{"id":91,"t":"Christine","a":"Christine and the Queens","y":2014,"q":"Christine and the Queens Christine"},{"id":92,"t":"Good Times","a":"Matt Bianco","y":1988,"q":"Matt Bianco Good Times"},{"id":93,"t":"Half a Minute","a":"Matt Bianco","y":1984,"q":"Matt Bianco Half a Minute"},{"id":94,"t":"As","a":"George Michael & Mary J. Blige","y":1999,"q":"George Michael As"},{"id":95,"t":"Carbonara","a":"Spliff","y":1982,"q":"Spliff Carbonara"},{"id":96,"t":"Still Counting","a":"Volbeat","y":2008,"q":"Volbeat Still Counting"},{"id":97,"t":"Don't Look Any Further","a":"Dennis Edwards & Siedah Garrett","y":1984,"q":"Dennis Edwards Don't Look Any Further"},{"id":98,"t":"Give Me the Night","a":"George Benson","y":1980,"q":"George Benson Give Me the Night"},{"id":99,"t":"I Keep Forgettin' (Every Time You're Near)","a":"Michael McDonald","y":1982,"q":"Michael McDonald I Keep Forgettin' (Every Time You're Near)"},{"id":100,"t":"Mornin'","a":"Al Jarreau","y":1983,"q":"Al Jarreau Mornin'"},{"id":101,"t":"We're in This Love Together","a":"Al Jarreau","y":1981,"q":"Al Jarreau We're in This Love Together"},{"id":102,"t":"Sailing","a":"Christopher Cross","y":1980,"q":"Christopher Cross Sailing"},{"id":103,"t":"Ride Like the Wind","a":"Christopher Cross","y":1980,"q":"Christopher Cross Ride Like the Wind"},{"id":104,"t":"Sweet Freedom","a":"Michael McDonald","y":1986,"q":"Michael McDonald Sweet Freedom"},{"id":105,"t":"What a Fool Believes","a":"Kenny Loggins & Michael McDonald","y":1978,"q":"Kenny Loggins What a Fool Believes"},{"id":106,"t":"What a Fool Believes","a":"The Doobie Brothers","y":1978,"q":"The Doobie Brothers What a Fool Believes"},{"id":107,"t":"All Around the World","a":"Lisa Stansfield","y":1989,"q":"Lisa Stansfield All Around the World"},{"id":108,"t":"Stay","a":"Jackson Browne","y":1978,"q":"Jackson Browne Stay"},{"id":109,"t":"Precious Little Diamond","a":"Fox the Fox","y":1984,"q":"Fox the Fox Precious Little Diamond"},{"id":110,"t":"Wouldn't It Be Good","a":"Nik Kershaw","y":1984,"q":"Nik Kershaw Wouldn't It Be Good"},{"id":111,"t":"Little Lies","a":"Fleetwood Mac","y":1987,"q":"Fleetwood Mac Little Lies"},{"id":112,"t":"Close To You","a":"Maxi Priest","y":1990,"q":"Maxi Priest Close To You"},{"id":113,"t":"All Cried Out","a":"Alison Moyet","y":1984,"q":"Alison Moyet All Cried Out"},{"id":114,"t":"You Might Need Somebody","a":"Randy Crawford","y":1981,"q":"Randy Crawford You Might Need Somebody"},{"id":115,"t":"500 Miles","a":"The Hooters","y":1989,"q":"The Hooters 500 Miles"},{"id":116,"t":"Don't Stop The Dance","a":"Bryan Ferry","y":1985,"q":"Bryan Ferry Don't Stop The Dance"},{"id":117,"t":"Father Figure","a":"George Michael","y":1988,"q":"George Michael Father Figure"},{"id":118,"t":"Lessons In Love","a":"Level 42","y":1986,"q":"Level 42 Lessons In Love"},{"id":119,"t":"Criticize","a":"Alexander O'Neal","y":1987,"q":"Alexander O'Neal Criticize"},{"id":120,"t":"Is This Love?","a":"Alison Moyet","y":1986,"q":"Alison Moyet Is This Love?"},{"id":121,"t":"Sometimes","a":"Erasure","y":1986,"q":"Erasure Sometimes"},{"id":122,"t":"I'm Gonna Be (500 Miles)","a":"The Proclaimers","y":1988,"q":"The Proclaimers I'm Gonna Be (500 Miles)"},{"id":123,"t":"Orinoco Flow","a":"Enya","y":1988,"q":"Enya Orinoco Flow"},{"id":124,"t":"On the Beach","a":"Chris Rea","y":1986,"q":"Chris Rea On the Beach"},{"id":125,"t":"Fly Away","a":"Lenny Kravitz","y":1998,"q":"Lenny Kravitz Fly Away"},{"id":126,"t":"Everybody Needs Somebody to Love","a":"The Blues Brothers","y":1980,"q":"The Blues Brothers Everybody Needs Somebody to Love"},{"id":127,"t":"Time Warp","a":"The Rocky Horror Picture Show","y":1975,"q":"The Rocky Horror Picture Show Time Warp"},{"id":128,"t":"I Belong To You","a":"Lenny Kravitz","y":1998,"q":"Lenny Kravitz I Belong To You"},{"id":129,"t":"Pretty Fly (For A White Guy)","a":"The Offspring","y":1998,"q":"The Offspring Pretty Fly (For A White Guy)"},{"id":130,"t":"Enter Sandman","a":"Metallica","y":1991,"q":"Metallica Enter Sandman"},{"id":131,"t":"Even Flow","a":"Pearl Jam","y":1991,"q":"Pearl Jam Even Flow"},{"id":132,"t":"Should I Stay or Should I Go","a":"The Clash","y":1982,"q":"The Clash Should I Stay or Should I Go"},{"id":133,"t":"Paranoid","a":"Black Sabbath","y":1970,"q":"Black Sabbath Paranoid"},{"id":134,"t":"Sunday Bloody Sunday","a":"U2","y":1983,"q":"U2 Sunday Bloody Sunday"},{"id":135,"t":"Wonderwall","a":"Oasis","y":1995,"q":"Oasis Wonderwall"},{"id":136,"t":"London Calling","a":"The Clash","y":1979,"q":"The Clash London Calling"},{"id":137,"t":"Everywhere","a":"Fleetwood Mac","y":1987,"q":"Fleetwood Mac Everywhere"},{"id":138,"t":"Shout","a":"Tears For Fears","y":1984,"q":"Tears For Fears Shout"},{"id":139,"t":"Tainted Love","a":"Soft Cell","y":1981,"q":"Soft Cell Tainted Love"},{"id":140,"t":"Relax (Come Fighting)","a":"Frankie Goes To Hollywood","y":1983,"q":"Frankie Goes To Hollywood Relax (Come Fighting)"},{"id":141,"t":"High and Dry","a":"Radiohead","y":1995,"q":"Radiohead High and Dry"},{"id":142,"t":"Present Tense","a":"Pearl Jam","y":1996,"q":"Pearl Jam Present Tense"},{"id":143,"t":"Daughter","a":"Pearl Jam","y":1993,"q":"Pearl Jam Daughter"},{"id":144,"t":"Everything About You","a":"Ugly Kid Joe","y":1992,"q":"Ugly Kid Joe Everything About You"},{"id":145,"t":"Bring Me To Life","a":"Evanescence","y":2003,"q":"Evanescence Bring Me To Life"},{"id":146,"t":"How You Remind Me","a":"Nickelback","y":2001,"q":"Nickelback How You Remind Me"},{"id":147,"t":"Kryptonite","a":"3 Doors Down","y":2000,"q":"3 Doors Down Kryptonite"},{"id":148,"t":"Owner of a Lonely Heart","a":"Yes","y":1983,"q":"Yes Owner of a Lonely Heart"},{"id":149,"t":"Africa","a":"TOTO","y":1982,"q":"TOTO Africa"},{"id":150,"t":"Down Under","a":"Men At Work","y":1981,"q":"Men At Work Down Under"},{"id":151,"t":"Super Trouper","a":"ABBA","y":1980,"q":"ABBA Super Trouper"},{"id":152,"t":"Gold","a":"Spandau Ballet","y":1983,"q":"Spandau Ballet Gold"},{"id":153,"t":"Hide And Seek","a":"Howard Jones","y":1984,"q":"Howard Jones Hide And Seek"},{"id":154,"t":"Hide In Your Shell","a":"Supertramp","y":1974,"q":"Supertramp Hide In Your Shell"},{"id":155,"t":"A Soapbox Opera","a":"Supertramp","y":1975,"q":"Supertramp A Soapbox Opera"},{"id":156,"t":"The Logical Song","a":"Supertramp","y":1979,"q":"Supertramp The Logical Song"},{"id":157,"t":"School","a":"Supertramp","y":1974,"q":"Supertramp School"},{"id":158,"t":"Back To Life","a":"Soul II Soul & Caron Wheeler","y":1989,"q":"Soul II Soul Back To Life"},{"id":159,"t":"Big Fun","a":"Inner City","y":1988,"q":"Inner City Big Fun"},{"id":160,"t":"You're the Voice","a":"John Farnham","y":1986,"q":"John Farnham You're the Voice"},{"id":161,"t":"Careless Whisper","a":"George Michael","y":1984,"q":"George Michael Careless Whisper"},{"id":162,"t":"Through the Barricades","a":"Spandau Ballet","y":1986,"q":"Spandau Ballet Through the Barricades"},{"id":163,"t":"Steam","a":"Peter Gabriel","y":1992,"q":"Peter Gabriel Steam"},{"id":164,"t":"Blood Of Eden","a":"Peter Gabriel","y":1992,"q":"Peter Gabriel Blood Of Eden"},{"id":165,"t":"Solsbury Hill","a":"Peter Gabriel","y":1977,"q":"Peter Gabriel Solsbury Hill"},{"id":166,"t":"In Your Eyes","a":"Peter Gabriel","y":1986,"q":"Peter Gabriel In Your Eyes"},{"id":167,"t":"Brothers In Arms","a":"Dire Straits","y":1985,"q":"Dire Straits Brothers In Arms"},{"id":168,"t":"Eyes Without A Face","a":"Billy Idol","y":1984,"q":"Billy Idol Eyes Without A Face"},{"id":169,"t":"Watermark","a":"Enya","y":1988,"q":"Enya Watermark"},{"id":170,"t":"Only Time","a":"Enya","y":2000,"q":"Enya Only Time"},{"id":171,"t":"Sweet Lullaby","a":"Deep Forest","y":1992,"q":"Deep Forest Sweet Lullaby"},{"id":172,"t":"Caribbean Blue","a":"Enya","y":1991,"q":"Enya Caribbean Blue"},{"id":173,"t":"May It Be","a":"Enya","y":2001,"q":"Enya May It Be"},{"id":174,"t":"Wild Child","a":"Enya","y":2000,"q":"Enya Wild Child"},{"id":175,"t":"Flora's Secret","a":"Enya","y":2000,"q":"Enya Flora's Secret"},{"id":176,"t":"Mirrors","a":"Sally Oldfield","y":1978,"q":"Sally Oldfield Mirrors"},{"id":177,"t":"Water Bearer","a":"Sally Oldfield","y":1978,"q":"Sally Oldfield Water Bearer"},{"id":178,"t":"More Than I Can Bear","a":"Matt Bianco","y":1984,"q":"Matt Bianco More Than I Can Bear"},{"id":179,"t":"Kayleigh","a":"Marillion","y":1985,"q":"Marillion Kayleigh"},{"id":180,"t":"Mama","a":"Genesis","y":1983,"q":"Genesis Mama"},{"id":181,"t":"Avalon","a":"Roxy Music","y":1982,"q":"Roxy Music Avalon"},{"id":182,"t":"Easy","a":"Faith No More","y":1993,"q":"Faith No More Easy"},{"id":183,"t":"The Promise You Made","a":"Cock Robin","y":1985,"q":"Cock Robin The Promise You Made"},{"id":184,"t":"You","a":"Ten Sharp","y":1991,"q":"Ten Sharp You"},{"id":185,"t":"Sweet Sixteen","a":"Billy Idol","y":1986,"q":"Billy Idol Sweet Sixteen"},{"id":186,"t":"Hedonism (Just Because You Feel Good)","a":"Skunk Anansie","y":1997,"q":"Skunk Anansie Hedonism (Just Because You Feel Good)"},{"id":187,"t":"Age of Reason","a":"John Farnham","y":1988,"q":"John Farnham Age of Reason"},{"id":188,"t":"Killer","a":"Adamski & Seal","y":1990,"q":"Adamski Killer"},{"id":189,"t":"Hey, Little Girl","a":"ICEHOUSE","y":1982,"q":"ICEHOUSE Hey, Little Girl"},{"id":190,"t":"Unfinished Sympathy","a":"Massive Attack & Shara Nelson","y":1991,"q":"Massive Attack Unfinished Sympathy"},{"id":191,"t":"Halt mich","a":"Herbert Grönemeyer","y":1988,"q":"Herbert Grönemeyer Halt mich"},{"id":192,"t":"Vienna","a":"Ultravox","y":1981,"q":"Ultravox Vienna"},{"id":193,"t":"Lullaby","a":"The Cure","y":1989,"q":"The Cure Lullaby"},{"id":194,"t":"Time to Wonder","a":"Fury In The Slaughterhouse","y":1993,"q":"Fury In The Slaughterhouse Time to Wonder"},{"id":195,"t":"The Look Of Love, Pt.1","a":"ABC","y":1982,"q":"ABC The Look Of Love, Pt.1"},{"id":196,"t":"Empty Rooms","a":"Gary Moore","y":1984,"q":"Gary Moore Empty Rooms"},{"id":197,"t":"Midnight Man","a":"Flash and the Pan","y":1984,"q":"Flash and the Pan Midnight Man"},{"id":198,"t":"Street Cafe","a":"ICEHOUSE","y":1983,"q":"ICEHOUSE Street Cafe"},{"id":199,"t":"The Night You Murdered Love","a":"ABC","y":1987,"q":"ABC The Night You Murdered Love"},{"id":200,"t":"Stairway To Heaven","a":"Far Corporation","y":1985,"q":"Far Corporation Stairway To Heaven"},{"id":201,"t":"Right Beside You","a":"Sophie B. Hawkins","y":1994,"q":"Sophie B. Hawkins Right Beside You"},{"id":202,"t":"Body Talk","a":"Imagination","y":1981,"q":"Imagination Body Talk"},{"id":203,"t":"Smalltown Boy","a":"Bronski Beat","y":1984,"q":"Bronski Beat Smalltown Boy"},{"id":204,"t":"Don't Look Any Further","a":"M People","y":1993,"q":"M People Don't Look Any Further"},{"id":205,"t":"All You Zombies","a":"The Hooters","y":1985,"q":"The Hooters All You Zombies"},{"id":206,"t":"Come to My Aid","a":"Simply Red","y":1985,"q":"Simply Red Come to My Aid"},{"id":207,"t":"This Generation","a":"Roachford","y":1994,"q":"Roachford This Generation"},{"id":208,"t":"Ain't Necessarily So","a":"Bronski Beat","y":1984,"q":"Bronski Beat Ain't Necessarily So"},{"id":209,"t":"Radio Orchid","a":"Fury In The Slaughterhouse","y":1993,"q":"Fury In The Slaughterhouse Radio Orchid"},{"id":210,"t":"Believer","a":"Marla Glen","y":1993,"q":"Marla Glen Believer"},{"id":211,"t":"Climbing","a":"Lionel Richie","y":1996,"q":"Lionel Richie Climbing"},{"id":212,"t":"Nights In White Satin","a":"The Moody Blues","y":1967,"q":"The Moody Blues Nights In White Satin"},{"id":213,"t":"Kleine Seen","a":"Purple Schulz","y":1985,"q":"Purple Schulz Kleine Seen"},{"id":214,"t":"Karla with A K","a":"The Hooters","y":1987,"q":"The Hooters Karla with A K"},{"id":215,"t":"Wild World","a":"Mr. Big","y":1993,"q":"Mr. Big Wild World"},{"id":216,"t":"Urgent","a":"Foreigner","y":1981,"q":"Foreigner Urgent"},{"id":217,"t":"Weather With You","a":"Crowded House","y":1992,"q":"Crowded House Weather With You"},{"id":218,"t":"Killer / Papa Was a Rollin' Stone","a":"George Michael","y":1993,"q":"George Michael Killer / Papa Was a Rollin' Stone"},{"id":219,"t":"Home by the Sea","a":"Genesis","y":1983,"q":"Genesis Home by the Sea"},{"id":220,"t":"Holiday Rap","a":"MC Miker G & Deejay Sven","y":1986,"q":"MC Miker G Holiday Rap"},{"id":221,"t":"Jericho","a":"Iniko","y":2023,"q":"Iniko Jericho"},{"id":222,"t":"You Oughta Know","a":"Alanis Morissette","y":1995,"q":"Alanis Morissette You Oughta Know"},{"id":223,"t":"Uninvited","a":"Alanis Morissette","y":1998,"q":"Alanis Morissette Uninvited"},{"id":224,"t":"Thank U","a":"Alanis Morissette","y":1998,"q":"Alanis Morissette Thank U"},{"id":225,"t":"That I Would Be Good","a":"Alanis Morissette","y":1998,"q":"Alanis Morissette That I Would Be Good"},{"id":226,"t":"Heart of the House","a":"Alanis Morissette","y":1998,"q":"Alanis Morissette Heart of the House"},{"id":227,"t":"What Child is This","a":"Alanis Morissette","y":2023,"q":"Alanis Morissette What Child is This"},{"id":228,"t":"Offer","a":"Alanis Morissette","y":2002,"q":"Alanis Morissette Offer"},{"id":229,"t":"Ablaze","a":"Alanis Morissette","y":2020,"q":"Alanis Morissette Ablaze"},{"id":230,"t":"Reasons I Drink","a":"Alanis Morissette","y":2020,"q":"Alanis Morissette Reasons I Drink"},{"id":231,"t":"Smiling","a":"Alanis Morissette","y":2020,"q":"Alanis Morissette Smiling"},{"id":232,"t":"Not as We","a":"Alanis Morissette","y":2008,"q":"Alanis Morissette Not as We"},{"id":233,"t":"guardian","a":"Alanis Morissette","y":2012,"q":"Alanis Morissette guardian"},{"id":234,"t":"Flinch","a":"Alanis Morissette","y":2002,"q":"Alanis Morissette Flinch"},{"id":235,"t":"Reckoning","a":"Alanis Morissette","y":2020,"q":"Alanis Morissette Reckoning"},{"id":236,"t":"I WANNA BE YOUR SLAVE","a":"Måneskin","y":2021,"q":"Måneskin I WANNA BE YOUR SLAVE"},{"id":237,"t":"Beggin'","a":"Måneskin","y":2017,"q":"Måneskin Beggin'"},{"id":238,"t":"No One's Gonna Love You","a":"Band of Horses","y":2007,"q":"Band of Horses No One's Gonna Love You"},{"id":239,"t":"For All Time","a":"Michael Jackson","y":2008,"q":"Michael Jackson For All Time"},{"id":240,"t":"Sexo, Violencia y Llantas","a":"ROSALÍA","y":2025,"q":"ROSALÍA Sexo, Violencia y Llantas"},{"id":241,"t":"Dream As One","a":"Miley Cyrus","y":2025,"q":"Miley Cyrus Dream As One"}];
+const APPURL = "https://claude.ai/artifact/GsDPceK7RbM11DmqaWrFL5";
+const BY = new Map(SONGS.map(s => [s.id, s]));
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+const DEC = [[1970,'#2dd4bf'],[1980,'#fb923c'],[1990,'#ff6b9d'],[2000,'#22d3ee'],[2010,'#a3e635'],[2020,'#b49bff'],[9999,'#ffd43b']];
+const dec = y => DEC.find(d => y < d[0])[1];
+const MODES = {
+  orig:{n:'Original',d:'Richtig einsortieren = Karte. Titel + Interpret nennen = Token.'},
+  pro:{n:'Profi',d:'Karte nur, wenn auch Titel und Interpret stimmen.'},
+  expert:{n:'Experte',d:'Titel, Interpret und exaktes Jahr müssen stimmen.'},
+  coop:{n:'Team',d:'Alle zusammen auf einer Zeitleiste. Fehler kosten Tokens.'}
+};
+const SERV = {
+  spotify:{n:'Spotify',u:q=>'https://open.spotify.com/search/'+encodeURIComponent(q)},
+  ytm:{n:'YouTube Music',u:q=>'https://music.youtube.com/search?q='+encodeURIComponent(q)},
+  yt:{n:'YouTube',u:q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q+' audio')},
+  apple:{n:'Apple Music',u:q=>'https://music.apple.com/de/search?term='+encodeURIComponent(q)}
+};
+let pref = store.get('hl-serv') || 'spotify';
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sortTl = arr => arr.sort((x, y) => BY.get(x).y - BY.get(y).y || BY.get(x).t.localeCompare(BY.get(y).t));
+
+let V = 'home', S = store.get('hl-game'), P = { id: null, reveal: false, confirm: false }, cfg = store.get('hl-cfg') || { names: [], mode: 'orig', target: 10, tokens: 2, timer: 0 };
+let stealer = null, pendingNew = null, T = { end: 0, h: 0 }, ac = null;
+let ROOM = null, RM = null, code = store.get('hl-code'), peers = [], myPeer = null, J = { name: store.get('hl-myname') || '', st: null, claimed: null, joined: false, failed: false }, handled = new Set();
+
+/* ---------- helpers ---------- */
+function songCard(id, cls = '') { const s = BY.get(id); return `<div class="sc ${cls}" style="--c:${dec(s.y)}"><b>${s.y}</b><span>${esc(s.t)}</span><i>${esc(s.a)}</i></div>`; }
+function playBtns(id, primary = true) {
+  const s = BY.get(id), keys = [pref, ...Object.keys(SERV).filter(k => k !== pref)];
+  return `<div class="play">${keys.map((k, i) => `<a class="btn ${i === 0 && primary ? 'p big' : ''}" href="${SERV[k].u(s.q)}" target="_blank" rel="noopener" data-a="serv" data-k="${k}">${i === 0 ? '▶ ' : ''}${SERV[k].n}</a>`).join('')}</div>`;
+}
+function qrSvg(text) {
+  try { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
+  catch (e) { return `<p style="color:#000;font-size:12px;overflow-wrap:anywhere">${esc(text)}</p>`; }
+}
+function modal(html) { $('#modal').innerHTML = html ? `<div class="modal" data-a="close"><div data-stop="1">${html}</div></div>` : ''; }
+function beep(f = 880, d = .45) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.25, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch (e) {} }
+function unlockAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume && ac.resume(); } catch (e) {} }
+function confetti() {
+  const c = $('#cf'), x = c.getContext('2d'); if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  c.width = innerWidth; c.height = innerHeight;
+  const cols = ['#ff3d7f', '#22d3ee', '#ffd43b', '#a3e635', '#b49bff'];
+  const ps = Array.from({ length: 140 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * .4, vx: (Math.random() - .5) * 4, vy: 2 + Math.random() * 4, r: Math.random() * 6.28, s: 6 + Math.random() * 6, c: cols[Math.floor(Math.random() * 5)] }));
+  let t = 0; const step = () => { x.clearRect(0, 0, c.width, c.height); ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.r += .1; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); }); if (++t < 160) requestAnimationFrame(step); else x.clearRect(0, 0, c.width, c.height); };
+  step();
+}
+function save() { store.set('hl-game', S); pushState(); }
+function go(v) { V = v; render(); scrollTo(0, 0); }
+
+/* ---------- views ---------- */
+function vHome() {
+  const resume = S && S.phase !== 'over';
+  return `<section class="hero"><div><h1>HITLINE</h1>
+  <p>Hör den Song, rate das Jahr und lege die Karte an die richtige Stelle deiner Zeitleiste. Wer zuerst ${cfg.target} Karten richtig einsortiert hat, gewinnt.</p>
+  <div class="row"><button class="btn p big" data-a="setup">Neues Spiel</button>${resume ? `<button class="btn y big" data-a="resume">Weiterspielen</button>` : ''}</div></div>
+  <div class="vwrap"><div class="vinyl on"><div class="vlabel">${SONGS.length}</div></div></div></section>
+  <div class="ribbon">${['60er', '70er', '80er', '90er', '00er', '10er', '20er'].map((l, i) => `<span style="background:${DEC[i][1]}">${l}</span>`).join('')}</div>
+  <div class="menu">
+    <button class="tile p" data-a="setup"><b>Digitales Spiel</b><span>Die App zieht die Songs, führt Zeitleisten, Tokens und Punkte. Familie kann per QR-Code beitreten.</span></button>
+    <button class="tile y" data-a="cards"><b>Mit gedruckten Karten</b><span>Karte scannen oder Nummer eingeben, Song abspielen, Karte auf den Tisch legen.</span></button>
+    <button class="tile c" data-a="joinask"><b>Spiel beitreten</b><span>Raumcode eingeben oder den QR-Code vom Gastgeber-Handy scannen.</span></button>
+    <button class="tile" data-a="rules"><b>Spielregeln</b><span>Alle Modi, Tokens und das Klauen kurz erklärt.</span></button>
+    <button class="tile" data-a="list"><b>Songliste</b><span>Alle ${SONGS.length} Karten mit Nummer und Jahr. Achtung, Spoiler!</span></button>
+  </div>`;
+}
+
+function vSetup() {
+  const remotes = remotePeers();
+  return `<h2 class="h2">Neues Spiel</h2><div class="grid2">
+  <div class="panel"><h3>Spieler</h3>
+    <form class="row" id="addp" style="margin-top:12px"><input class="t" id="pname" maxlength="18" placeholder="Name eingeben" style="flex:1;min-width:160px" autocomplete="off"><button class="btn y">Hinzufügen</button></form>
+    <div class="plist">${cfg.names.map((n, i) => `<div class="prow"><b>${esc(n.n)}</b>${n.peer ? '<span class="badge">Handy</span>' : ''}<button class="x" data-a="delp" data-i="${i}" aria-label="Entfernen">✕</button></div>`).join('') || '<p class="mut small">Noch keine Spieler. Mindestens zwei, im Team-Modus reicht einer.</p>'}</div>
+    ${remotes.filter(p => !cfg.names.some(n => n.peer === p.peer)).map(p => `<div class="prow"><b>${esc(p.presence.n)}</b><span class="badge">beigetreten</span><button class="btn c" style="min-height:40px" data-a="addr" data-p="${esc(p.peer)}">+ Aufnehmen</button></div>`).join('')}
+    <button class="btn" data-a="invite" style="margin-top:6px">📱 Familie per QR einladen</button>
+  </div>
+  <div class="panel"><h3>Spielmodus</h3>
+    <div class="seg" style="margin-top:12px">${Object.entries(MODES).map(([k, m]) => `<button class="${cfg.mode === k ? 'on' : ''}" data-a="mode" data-k="${k}"><b>${m.n}</b><small>${m.d}</small></button>`).join('')}</div>
+    <div class="grid2" style="margin-top:16px;gap:12px">
+      <div><div class="mut small">Karten zum Sieg</div><div class="step"><button data-a="num" data-k="target" data-d="-1">−</button><output>${cfg.target}</output><button data-a="num" data-k="target" data-d="1">+</button></div></div>
+      <div><div class="mut small">Start-Tokens</div><div class="step"><button data-a="num" data-k="tokens" data-d="-1">−</button><output>${cfg.tokens}</output><button data-a="num" data-k="tokens" data-d="1">+</button></div></div>
+    </div>
+    <div style="margin-top:14px"><div class="mut small">Ratezeit</div><div class="tog">${[0, 30, 60].map(t => `<button class="${cfg.timer === t ? 'on' : ''}" data-a="timer" data-k="${t}">${t ? t + ' Sek.' : 'Aus'}</button>`).join('')}</div></div>
+    <div style="margin-top:14px"><div class="mut small">Abspielen über</div><div class="tog">${Object.keys(SERV).map(k => `<button class="${pref === k ? 'on' : ''}" data-a="pref" data-k="${k}">${SERV[k].n}</button>`).join('')}</div></div>
+  </div></div>
+  <div class="row" style="margin-top:20px"><button class="btn p big" data-a="start" ${cfg.names.length >= (cfg.mode === 'coop' ? 1 : 2) ? '' : 'disabled'}>Los geht's</button><button class="btn" data-a="home">Zurück</button></div>`;
+}
+
+function active() { return S.mode === 'coop' ? S.coop : S.players[S.turn]; }
+function okSlot(cards, i, y) { const l = cards[i - 1], r = cards[i]; return (!l || BY.get(l).y <= y) && (r === undefined || y <= BY.get(r).y); }
+
+function timeline(interactive) {
+  const A = active(), cards = A.cards, ph = S.phase, n = cards.length, out = [];
+  const stealAt = i => S.steals.find(s => s.s === i);
+  for (let i = 0; i <= n; i++) {
+    if (ph !== 'idle' && S.place === i && ph !== 'reveal') out.push(`<div class="sc q"><b>?</b></div>`);
+    else {
+      const st = stealAt(i);
+      let cls = 'slot', lab = '+', tag = '';
+      if (st) { cls += ' st'; tag = `<span class="tag">${esc(S.players[st.p].n)}</span>`; }
+      if (ph === 'listen' && interactive) cls += ' go';
+      if (ph === 'placed' && stealer !== null && S.place !== i && !st) cls += ' go';
+      if (ph === 'reveal' && S.res && S.res.slot === i) cls += ' ok';
+      const can = (ph === 'listen' && interactive) || (ph === 'placed' && (stealer !== null || S.place === i));
+      if (ph === 'placed' && S.place === i) continue;
+      out.push(`<button class="${cls}" ${can ? `data-a="slot" data-i="${i}"` : 'disabled'} aria-label="Position ${i + 1}">${lab}${tag}</button>`);
+    }
+    if (i < n) out.push(songCard(cards[i], S.res && S.phase === 'reveal' && cards[i] === S.res.id && S.res.win && S.res.to === S.turnOwner ? 'new' : ''));
+  }
+  return `<div class="tl" id="tl">${out.join('')}</div>`;
+}
+
+function vGame() {
+  if (!S) return vHome();
+  const A = active(), ph = S.phase, coop = S.mode === 'coop';
+  const board = coop ? `<div class="board"><div class="chip on"><b>Team</b><small>★ ${S.coop.cards.length}/${S.target} · ● ${S.coop.tokens} Tokens</small></div>${S.players.map(p => `<div class="chip"><b>${esc(p.n)}</b><small>${p.peer ? 'Handy' : 'am Tisch'}</small></div>`).join('')}</div>`
+    : `<div class="board">${S.players.map((p, i) => `<div class="chip ${i === S.turn ? 'on' : ''}"><b>${esc(p.n)}</b><small>★ ${p.cards.length}/${S.target} · ● ${p.tokens}</small></div>`).join('')}</div>`;
+  let stage = '', acts = '';
+  const name = coop ? 'Team' : esc(S.players[S.turn].n);
+  if (ph === 'over') return vOver();
+  if (ph === 'idle') {
+    stage = `<div class="stage"><div class="vinyl"><div class="vlabel">${S.deck.length}</div></div><div><div class="mut">Am Zug</div><div class="who"><em>${name}</em></div><p class="mut">Handy übernehmen, dann den nächsten Song ziehen. ${coop ? '' : 'Die anderen dürfen nicht auf den Bildschirm schauen, wenn der Song läuft.'}</p><button class="btn p big" data-a="draw">🎵 Song ziehen</button></div></div>`;
+  } else if (ph === 'listen' || ph === 'placed') {
+    stage = `<div class="stage"><div class="vinyl on"><div class="vlabel">?</div></div><div><div class="mut">${name} hört …</div><div class="who">${ph === 'listen' ? 'Wo gehört der Song hin?' : '<em>Karte liegt!</em>'}</div>${S.timer ? `<div class="timer" id="tm"></div>` : ''}${playBtns(S.cur)}<p class="mut small">Tipp: Das Handy mit dem Bildschirm nach unten hinlegen, sobald der Song läuft.</p></div></div>`;
+    if (ph === 'listen') {
+      acts = `<p><b>${coop ? 'Gemeinsam' : name}</b> tippt auf ein <span style="color:var(--yel)">+</span> in der Zeitleiste, um die Karte einzuordnen.</p>
+      <div class="row"><button class="btn" data-a="skip" ${A.tokens >= 1 ? '' : 'disabled'}>⏭ Überspringen (1 Token)</button><button class="btn" data-a="buy" ${A.tokens >= 3 ? '' : 'disabled'}>🛒 Karte kaufen (3 Tokens)</button></div>`;
+    } else {
+      const thieves = coop ? [] : S.players.map((p, i) => ({ p, i })).filter(o => o.i !== S.turn && o.p.tokens > 0 && !S.steals.some(s => s.p === o.i));
+      acts = `<div><div class="mut small">Wurde richtig genannt?</div><div class="tog"><button class="${S.named.t ? 'on' : ''}" data-a="named" data-k="t">Titel ✓</button><button class="${S.named.a ? 'on' : ''}" data-a="named" data-k="a">Interpret ✓</button>${S.mode === 'expert' ? `<button class="${S.named.y ? 'on' : ''}" data-a="named" data-k="y">Exaktes Jahr ✓</button>` : ''}</div></div>
+      ${coop ? '' : `<div><div class="mut small">HITLINE! Andere Spieler können mit 1 Token eine andere Lücke beanspruchen.</div><div class="row" style="margin-top:6px">${thieves.map(o => `<button class="btn ${stealer === o.i ? 'c' : ''}" data-a="steal" data-i="${o.i}">${stealer === o.i ? 'Lücke wählen …' : '🖐 ' + esc(o.p.n) + ' klaut'}</button>`).join('') || '<span class="mut small">Niemand hat Tokens zum Klauen.</span>'}</div></div>`}
+      <div class="row"><button class="btn y big" data-a="reveal">Auflösen</button><button class="btn" data-a="unplace">Karte zurücknehmen</button></div>`;
+    }
+  } else if (ph === 'reveal') {
+    const s = BY.get(S.res.id), r = S.res;
+    let msg = '', good = r.win && (r.to === -1 || r.to === S.turnOwner);
+    if (r.bought) msg = 'Gekauft und einsortiert!';
+    else if (coop) msg = r.win ? 'Richtig! Die Karte kommt in die Team-Zeitleiste.' : (S.coop.tokens < 0 ? 'Falsch – keine Tokens mehr.' : 'Leider falsch. Das kostet einen Token.');
+    else if (r.win && r.to === S.turnOwner) msg = `Richtig! ${esc(S.players[r.to].n)} bekommt die Karte.`;
+    else if (r.to !== null && r.to !== undefined && r.to >= 0) msg = `Geklaut! ${esc(S.players[r.to].n)} schnappt sich die Karte.`;
+    else if (r.ok && !r.win) msg = 'Platz stimmt, aber ' + (S.mode === 'expert' ? 'Titel, Interpret und Jahr mussten stimmen.' : 'Titel und Interpret mussten stimmen.');
+    else msg = 'Leider falsch. Die Karte ist weg.';
+    stage = `<div class="stage"><div class="flip" id="flip" style="--c:${dec(s.y)}"><div><div class="f">?</div><div class="b"><b>${s.y}</b><span>${esc(s.t)}</span><i>${esc(s.a)}</i></div></div></div><div><div class="res ${good ? 'good' : 'bad'}">${msg}</div>${r.tok ? `<p>+1 Token für Titel und Interpret!</p>` : ''}<p class="mut small">Karte #${s.id}</p><button class="btn p big" data-a="next" style="margin-top:10px">Nächste Runde ▶</button></div></div>`;
+  }
+  return `${board}${stage}
+  <div class="mut small" style="margin:0 0 6px">${coop ? 'Team-Zeitleiste' : 'Zeitleiste von ' + name}</div>${timeline(ph === 'listen')}
+  <div class="acts">${acts}</div>
+  <div class="foot"><button class="btn" data-a="invite">📱 Mitspieler einladen</button><button class="btn" data-a="rules">Regeln</button><button class="btn" data-a="tlall">Alle Zeitleisten</button><button class="btn" data-a="quit">Spiel beenden</button></div>`;
+}
+
+function vOver() {
+  const coop = S.mode === 'coop';
+  const head = coop ? (S.coopWin ? 'Gewonnen, Team!' : 'Verloren …') : `${esc(S.players[S.winner].n)} gewinnt!`;
+  return `<section class="hero"><div><h1 style="font-size:clamp(36px,7vw,72px)">${head}</h1>
+  <p>${coop ? `Ihr habt ${S.coop.cards.length} Karten gemeinsam einsortiert.` : 'Endstand: ' + S.players.slice().sort((a, b) => b.cards.length - a.cards.length).map(p => `${esc(p.n)} ${p.cards.length}`).join(' · ')}</p>
+  <div class="row"><button class="btn p big" data-a="again">Revanche</button><button class="btn big" data-a="home">Startseite</button></div></div>
+  <div class="vwrap"><div class="vinyl on"><div class="vlabel">🏆</div></div></div></section>
+  ${coop ? timelineStatic(S.coop.cards) : (S.players[S.winner] ? timelineStatic(S.players[S.winner].cards) : '')}`;
+}
+function timelineStatic(cards) { return `<div class="tl">${cards.map(id => songCard(id)).join('')}</div>`; }
+
+function vCards() {
+  const id = P.id, s = id ? BY.get(id) : null;
+  const top = `<h2 class="h2">Gedruckte Karten</h2>`;
+  const input = `<form class="row" id="numf" style="margin-top:14px"><input class="t" id="num" inputmode="numeric" pattern="[0-9]*" placeholder="Kartennummer (1–${SONGS.length})" style="flex:1;min-width:180px"><button class="btn y">Öffnen</button><button type="button" class="btn" data-a="rand">Zufallskarte</button></form>`;
+  if (!s) return `${top}<div class="stage"><div class="vinyl"><div class="vlabel">QR</div></div><div><p>Scanne den QR-Code einer Karte mit der Kamera-App deines Handys – die Karte öffnet sich direkt hier. Oder gib die kleine Nummer auf der QR-Seite ein.</p>${input}</div></div>`;
+  return `${top}<div class="stage"><div class="vinyl" id="pv"><div class="vlabel">#${s.id}</div></div><div>
+  <div class="who">Karte <em>#${s.id}</em></div><p class="mut">Song abspielen, Handy umdrehen, raten, dann die Karte an die richtige Stelle legen und umdrehen.</p>
+  ${playBtns(id)}
+  <div class="row" style="margin-top:10px"><button class="btn" data-a="ptimer" data-k="30">⏱ 30 Sek.</button><button class="btn" data-a="ptimer" data-k="60">⏱ 60 Sek.</button><span class="timer" id="tm"></span></div>
+  <div style="margin-top:16px">${P.reveal ? `<div class="flip done" style="--c:${dec(s.y)};margin:0"><div><div class="f">?</div><div class="b"><b>${s.y}</b><span>${esc(s.t)}</span><i>${esc(s.a)}</i></div></div></div>` : `<button class="btn" data-a="preveal">${P.confirm ? 'Sicher? Nochmal tippen' : '👁 Lösung zeigen'}</button>`}</div>
+  ${input}</div></div>`;
+}
+
+function vJoinAsk() {
+  return `<h2 class="h2">Spiel beitreten</h2><div class="panel" style="max-width:560px"><p>Scanne den QR-Code auf dem Handy des Gastgebers oder gib den Raumcode ein.</p>
+  <form class="row" id="codef"><input class="t" id="rc" maxlength="6" placeholder="z. B. K7QM" style="flex:1;min-width:150px;text-transform:uppercase" autocomplete="off"><button class="btn c">Beitreten</button></form>
+  <p class="mut small">Live mitspielen funktioniert für Personen, die bei Claude angemeldet sind und für diese Seite freigegeben wurden. Ohne Anmeldung spielt ihr einfach gemeinsam an einem Handy.</p></div>
+  <button class="btn" data-a="home" style="margin-top:16px">Zurück</button>`;
+}
+
+function vJoin() {
+  const st = J.st;
+  if (!J.joined) {
+    return `<h2 class="h2">Raum <span class="code">${esc((code || '').toUpperCase())}</span></h2><div class="panel" style="max-width:560px">
+    ${J.failed ? `<p><b>Verbindung nicht möglich.</b> Live-Mitspielen geht nur, wenn du bei Claude angemeldet bist und der Gastgeber dir diese Seite freigegeben hat. Ihr könnt trotzdem gemeinsam am Gastgeber-Handy spielen.</p>` : `<p>Wie heißt du?</p>
+    <form class="row" id="joinf"><input class="t" id="jn" maxlength="18" value="${esc(J.name)}" placeholder="Dein Name" style="flex:1;min-width:150px" autocomplete="off"><button class="btn c">Beitreten</button></form>`}</div><button class="btn" data-a="home" style="margin-top:16px">Startseite</button>`;
+  }
+  if (!st) return `<h2 class="h2">Hallo ${esc(J.name)}!</h2><div class="panel"><p>Warte auf den Gastgeber … Sobald er die Seite geöffnet hat, siehst du hier das Spiel.</p><div class="vinyl on" style="max-width:160px"></div></div>`;
+  if (st.ph === 'setup') return `<h2 class="h2">Hallo ${esc(J.name)}!</h2><div class="panel"><p>Du bist im Raum. Der Gastgeber stellt gerade das Spiel ein.</p><div class="plist">${st.pl.map(p => `<div class="prow"><b>${esc(p[0])}</b>${p[1] === myPeer ? '<span class="badge">du</span>' : ''}</div>`).join('')}</div></div>`;
+  const myIdx = st.pl.findIndex(p => p[1] && p[1] === myPeer);
+  const coop = st.m === 'coop', cur = coop ? null : st.pl[st.tu];
+  const tlCards = coop ? st.cp[1] : cur[3];
+  const myTurn = !coop && st.tu === myIdx;
+  const canPlace = (coop || myTurn) && st.ph === 'listen';
+  const canSteal = !coop && myIdx >= 0 && !myTurn && st.ph === 'placed' && st.pl[myIdx][2] > 0 && !st.stl.some(s => s[0] === myIdx);
+  const out = [];
+  for (let i = 0; i <= tlCards.length; i++) {
+    if (st.pl0 === i && (st.ph === 'placed')) out.push(`<div class="sc q"><b>?</b></div>`);
+    else {
+      const sl = st.stl.find(s => s[1] === i);
+      const can = canPlace || (canSteal && st.pl0 !== i && !sl);
+      out.push(`<button class="slot ${can ? 'go' : ''} ${sl ? 'st' : ''}" ${can ? `data-a="rslot" data-i="${i}"` : 'disabled'}>+${sl ? `<span class="tag">${esc(st.pl[sl[0]][0])}</span>` : ''}</button>`);
+    }
+    if (i < tlCards.length) out.push(songCard(tlCards[i]));
+  }
+  let head = '';
+  if (st.ph === 'over') head = `<div class="who"><em>Spiel vorbei!</em></div>`;
+  else if (st.ph === 'reveal' && st.cur) { const s = BY.get(st.cur); head = `<div class="row" style="gap:16px">${songCard(s.id)}<div class="res">${esc(st.msg || '')}</div></div>`; }
+  else head = `<div class="mut">Am Zug</div><div class="who"><em>${coop ? 'Team' : esc(cur[0])}</em>${myTurn ? ' – das bist du!' : ''}</div><p class="mut">${st.ph === 'idle' ? 'Gleich kommt der nächste Song …' : st.ph === 'listen' ? (canPlace ? 'Tippe auf ein + um die Karte einzuordnen.' : 'Der Song läuft – hör gut zu!') : canSteal ? 'Glaubst du, das ist falsch? Tippe eine andere Lücke an und klaue mit 1 Token!' : 'Karte liegt. Gleich wird aufgelöst …'}</p>`;
+  const claim = myIdx < 0 ? `<div class="panel" style="margin-top:14px"><p>Du bist noch keinem Spieler zugeordnet. Wer bist du?</p><div class="row">${st.pl.map((p, i) => p[1] ? '' : `<button class="btn" data-a="claim" data-i="${i}">${esc(p[0])}</button>`).join('')}</div></div>` : '';
+  return `<div class="board">${coop ? `<div class="chip on"><b>Team</b><small>★ ${st.cp[1].length}/${st.tg} · ● ${st.cp[0]}</small></div>` : st.pl.map((p, i) => `<div class="chip ${i === st.tu ? 'on' : ''}"><b>${esc(p[0])}${i === myIdx ? ' (du)' : ''}</b><small>★ ${p[3].length}/${st.tg} · ● ${p[2]}</small></div>`).join('')}</div>
+  <div style="margin:10px 0 16px">${head}</div><div class="tl">${out.join('')}</div>${claim}
+  ${myIdx >= 0 && !coop ? `<div class="mut small" style="margin:16px 0 6px">Deine Zeitleiste</div>${timelineStatic(st.pl[myIdx][3])}` : ''}`;
+}
+
+function vList() {
+  return `<h2 class="h2">Songliste</h2><p class="mut">Spoiler-Warnung: hier stehen alle Lösungen. ${SONGS.length} Karten.</p>
+  <input class="t" id="q" placeholder="Suchen nach Titel, Interpret oder Jahr" style="max-width:520px">
+  <div class="songs" id="songs">${listRows('')}</div><button class="btn" data-a="home" style="margin-top:16px">Zurück</button>`;
+}
+function listRows(q) { q = q.toLowerCase(); return SONGS.filter(s => !q || (s.t + ' ' + s.a + ' ' + s.y).toLowerCase().includes(q)).map(s => `<div class="srow"><span class="mut">#${s.id}</span><b style="color:${dec(s.y)}">${s.y}</b><span><b style="font-family:Inter">${esc(s.t)}</b> · ${esc(s.a)}</span></div>`).join(''); }
+
+function vRules() {
+  return `<div class="rules"><h2 class="h2">Spielregeln</h2>
+  <h3>Ziel</h3><p>Sammle als Erster ${cfg.target} Karten in deiner Zeitleiste – chronologisch richtig sortiert nach Erscheinungsjahr.</p>
+  <h3>Ablauf</h3><ol><li>Jeder startet mit einer aufgedeckten Karte.</li><li>Wer am Zug ist, zieht einen Song und spielt ihn ab.</li><li>Er legt die Karte in die Lücke, wo der Song zeitlich hingehört: vor, zwischen oder hinter seine Karten. Gleiche Jahre dürfen beliebig nebeneinander liegen.</li><li>Auflösen: Stimmt die Position, wandert die Karte in die Zeitleiste. Sonst ist sie weg.</li></ol>
+  <h3>Tokens</h3><ul><li>Nennt der Spieler am Zug Titel <b>und</b> Interpret richtig, bekommt er einen Token (max. 5).</li><li><b>HITLINE! – Klauen:</b> Bevor aufgelöst wird, darf jeder andere Spieler 1 Token setzen und eine andere Lücke beanspruchen. Liegt der Spieler am Zug falsch und der Klauer richtig, bekommt der Klauer die Karte.</li><li><b>Überspringen</b> kostet 1 Token, <b>Karte kaufen</b> (automatisch richtig einsortiert) kostet 3 Tokens.</li></ul>
+  <h3>Modi</h3><ul><li><b>Original:</b> wie oben.</li><li><b>Profi:</b> Die Karte zählt nur, wenn zusätzlich Titel und Interpret stimmen.</li><li><b>Experte:</b> Titel, Interpret und das exakte Jahr müssen stimmen.</li><li><b>Team:</b> Alle spielen zusammen auf einer Zeitleiste mit 5 gemeinsamen Tokens. Jeder Fehler kostet einen Token, Titel + Interpret bringen einen. Ohne Tokens ist beim nächsten Fehler Schluss.</li></ul>
+  <h3>Gedruckte Karten</h3><p>Karte mit dem QR nach oben ziehen, mit der Handy-Kamera scannen, Song abspielen, Karte in die Tisch-Zeitleiste legen und umdrehen. Auf der Rückseite stehen Jahr, Titel und Interpret.</p>
+  <h3>Hinweis zum Abspielen</h3><p>Die Songs laufen über Spotify, YouTube Music, YouTube oder Apple Music. Die App öffnet dort die Suche – den ersten Treffer antippen. Dabei sieht man den Titel, also am besten macht das ein Mitspieler, der gerade nicht rät, oder das Handy wird verdeckt gehalten.</p>
+  <button class="btn" data-a="back" style="margin-top:16px">Zurück</button></div>`;
+}
+
+let lastV = 'home';
+function render() {
+  if (V !== 'rules') lastV = V;
+  const m = { home: vHome, setup: vSetup, game: vGame, cards: vCards, joinask: vJoinAsk, join: vJoin, list: vList, rules: vRules }[V] || vHome;
+  app.innerHTML = m();
+  if (V === 'game' && S && S.phase === 'reveal') { const f = $('#flip'); if (f) setTimeout(() => f.classList.add('done'), 60); }
+  const tl = $('#tl'); if (tl && S && S.place != null) { const q = tl.querySelector('.q'); q && q.scrollIntoView({ block: 'nearest', inline: 'center' }); }
+  tickTimer();
+}
+
+/* ---------- game logic ---------- */
+function newGame() {
+  const deck = shuffle(SONGS.map(s => s.id));
+  const coop = cfg.mode === 'coop';
+  S = { v: 1, mode: cfg.mode, target: cfg.target, timer: cfg.timer, deck, turn: 0, turnId: 1, phase: 'idle', cur: null, place: null, steals: [], named: { t: false, a: false, y: false }, res: null,
+    players: cfg.names.map(n => ({ n: n.n, peer: n.peer || null, tokens: cfg.tokens, cards: coop ? [] : [deck.pop()] })),
+    coop: { tokens: 5, cards: coop ? [deck.pop()] : [] } };
+  S.turnOwner = 0; stealer = null; save(); go('game');
+}
+function draw() {
+  if (!S.deck.length) S.deck = shuffle(SONGS.map(s => s.id).filter(id => !S.players.some(p => p.cards.includes(id)) && !S.coop.cards.includes(id)));
+  S.cur = S.deck.pop(); S.phase = 'listen'; S.place = null; S.steals = []; S.named = { t: false, a: false, y: false }; S.res = null; S.turnId++; S.turnOwner = S.turn; stealer = null;
+  if (S.timer) T.end = Date.now() + S.timer * 1000;
+  save(); render();
+}
+function place(i) { if (S.phase !== 'listen') return; S.place = i; S.phase = 'placed'; save(); render(); }
+function addSteal(pi, i) {
+  const p = S.players[pi]; if (S.phase !== 'placed' || S.mode === 'coop' || pi === S.turn || !p || p.tokens < 1 || i === S.place || S.steals.some(s => s.s === i || s.p === pi)) return false;
+  p.tokens--; S.steals.push({ p: pi, s: i }); return true;
+}
+function reveal() {
+  const A = active(), y = BY.get(S.cur).y, ok = okSlot(A.cards, S.place, y), coop = S.mode === 'coop';
+  const nm = S.named, both = nm.t && nm.a;
+  let win = ok; if (S.mode === 'pro') win = ok && both; if (S.mode === 'expert') win = ok && both && nm.y;
+  const res = { id: S.cur, ok, win, to: null, tok: false, slot: null };
+  let correct = 0; for (let i = 0; i <= A.cards.length; i++) if (okSlot(A.cards, i, y)) { correct = i; break; }
+  res.slot = correct;
+  if (coop) {
+    if (win) { S.coop.cards.push(S.cur); sortTl(S.coop.cards); res.to = -1; }
+    else S.coop.tokens--;
+    if (both && S.coop.tokens < 9) { S.coop.tokens++; res.tok = true; }
+  } else {
+    if (win) { A.cards.push(S.cur); sortTl(A.cards); res.to = S.turn; }
+    else { const th = S.steals.find(s => okSlot(A.cards, s.s, y)); if (th) { const tp = S.players[th.p]; tp.cards.push(S.cur); sortTl(tp.cards); res.to = th.p; } }
+    if (S.mode === 'orig' && both && A.tokens < 5) { A.tokens++; res.tok = true; }
+  }
+  S.res = res; S.phase = 'reveal'; stealer = null; T.end = 0;
+  if (res.win || (res.to !== null && res.to >= 0)) { confetti(); beep(988, .2); setTimeout(() => beep(1319, .3), 160); } else beep(220, .5);
+  save(); render();
+}
+function next() {
+  const coop = S.mode === 'coop';
+  if (coop) {
+    if (S.coop.cards.length >= S.target) { S.phase = 'over'; S.coopWin = true; }
+    else if (S.coop.tokens < 0) { S.phase = 'over'; S.coopWin = false; S.coop.tokens = 0; }
+  } else {
+    const w = S.players.findIndex(p => p.cards.length >= S.target);
+    if (w >= 0) { S.phase = 'over'; S.winner = w; }
+  }
+  if (S.phase === 'over') { confetti(); save(); return render(); }
+  S.turn = (S.turn + 1) % S.players.length; S.phase = 'idle'; S.cur = null; S.place = null; S.steals = []; S.res = null;
+  save(); render();
+}
+
+/* ---------- timer ---------- */
+function tickTimer() {
+  clearInterval(T.h); const el = $('#tm'); if (!el || !T.end) { if (el) el.textContent = ''; return; }
+  const f = () => { const left = Math.ceil((T.end - Date.now()) / 1000); const e = $('#tm'); if (!e) return clearInterval(T.h);
+    if (left <= 0) { e.textContent = '⏰ Zeit ist um!'; clearInterval(T.h); T.end = 0; beep(660, .3); setTimeout(() => beep(440, .6), 300); return; }
+    e.textContent = '⏱ ' + left + ' s'; };
+  f(); T.h = setInterval(f, 250);
+}
+
+/* ---------- room / multiplayer ---------- */
+function setLive(on, txt) { const l = $('#live'); l.classList.toggle('on', on); l.querySelector('span').textContent = txt; }
+function remotePeers() { return peers.filter(p => p.presence && p.presence.r === 'pl' && p.presence.n && !p.sameTab); }
+function newCode() { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < 4; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
+async function getRoom() {
+  if (ROOM !== null) return ROOM;
+  try { ROOM = window.claude && window.claude.use ? await window.claude.use('room') : null; } catch (e) { ROOM = null; }
+  return ROOM;
+}
+async function hostRoom() {
+  if (!code) { code = newCode(); store.set('hl-code', code); }
+  if (RM && RM.name === 'hl-' + code) return RM;
+  const r = await getRoom(); if (!r) { setLive(false, 'Offline-Modus'); return null; }
+  try {
+    RM = await r.join('hl-' + code);
+    RM.onPeers(ch => { peers = ch.peers.slice(); const me = peers.find(p => p.sameTab); if (me) myPeer = me.peer; hostHandle(); setLive(true, 'Raum ' + code.toUpperCase() + ' · ' + remotePeers().length + ' verbunden'); });
+    pushState();
+    setLive(true, 'Raum ' + code.toUpperCase());
+  } catch (e) { RM = null; setLive(false, 'Offline-Modus'); }
+  return RM;
+}
+function compact() {
+  if (!S || V === 'setup') return { ph: 'setup', pl: cfg.names.map(n => [n.n, n.peer || '', 0, []]) };
+  const st = { m: S.mode, tg: S.target, tu: S.turn, tid: S.turnId, ph: S.phase, pl: S.players.map(p => [p.n, p.peer || '', p.tokens, p.cards]), cp: [S.coop.tokens, S.coop.cards], stl: S.steals.map(s => [s.p, s.s]), pl0: S.place };
+  if (S.phase === 'reveal' && S.res) { st.cur = S.res.id; const r = S.res; st.msg = r.to === -1 || r.to === S.turnOwner ? (r.win ? 'Richtig!' : 'Falsch!') : r.to != null && r.to >= 0 ? 'Geklaut von ' + S.players[r.to].n + '!' : 'Leider falsch!'; }
+  return st;
+}
+let pushT = 0, lastSent = '';
+function pushState() { if (!RM || J.joined) return; clearTimeout(pushT); pushT = setTimeout(() => { const st = compact(), j = JSON.stringify(st); if (j === lastSent) return; lastSent = j; RM.presence({ r: 'host', st }).catch(() => { lastSent = ''; }); }, 60); }
+function hostHandle() {
+  let changed = false;
+  for (const p of peers) {
+    const pr = p.presence; if (!pr || pr.r !== 'pl') continue;
+    if (V === 'setup' && pr.n && !cfg.names.some(n => n.peer === p.peer) && !handled.has('add' + p.peer)) { handled.add('add' + p.peer); cfg.names.push({ n: String(pr.n).slice(0, 18), peer: p.peer }); store.set('hl-cfg', cfg); changed = true; }
+    if (S && pr.claim != null && !handled.has('c' + p.peer + pr.claim)) {
+      handled.add('c' + p.peer + pr.claim); const pl = S.players[pr.claim];
+      if (pl && !pl.peer && !S.players.some(x => x.peer === p.peer)) { pl.peer = p.peer; changed = true; }
+    }
+    const a = pr.act; if (!S || !a || a.t !== S.turnId) continue;
+    const key = p.peer + ':' + a.t + ':' + a.k + ':' + a.s; if (handled.has(key)) continue; handled.add(key);
+    const pi = S.players.findIndex(x => x.peer === p.peer); if (pi < 0) continue;
+    if (a.k === 'p' && S.phase === 'listen' && (S.mode === 'coop' || pi === S.turn)) { S.place = a.s | 0; S.phase = 'placed'; changed = true; }
+    if (a.k === 's' && addSteal(pi, a.s | 0)) changed = true;
+  }
+  if (changed) { if (S) store.set('hl-game', S); if (V === 'setup' || V === 'game') render(); }
+  pushState();
+}
+async function joinRoom(c) {
+  code = c; J.joined = true; render();
+  const r = await getRoom(); if (!r) { J.joined = false; J.failed = true; return render(); }
+  try {
+    RM = await r.join('hl-' + c);
+    RM.onPeers(ch => { peers = ch.peers.slice(); const me = peers.find(p => p.sameTab); if (me) myPeer = me.peer; const h = peers.find(p => p.presence && p.presence.r === 'host'); J.st = h ? h.presence.st : null; setLive(!!h, h ? 'Verbunden' : 'Warte auf Gastgeber'); if (V === 'join') render(); });
+    await RM.presence({ r: 'pl', n: J.name });
+    setLive(true, 'Raum ' + c.toUpperCase());
+  } catch (e) { J.joined = false; J.failed = true; RM = null; }
+  render();
+}
+
+/* ---------- events ---------- */
+const A = {
+  home: () => go('home'), back: () => go(lastV === 'rules' ? 'home' : lastV), setup: () => { go('setup'); hostRoom().then(() => render()); },
+  resume: () => { go('game'); hostRoom(); }, cards: () => { P = { id: null, reveal: false, confirm: false }; go('cards'); },
+  joinask: () => go('joinask'), rules: () => go('rules'), list: () => go('list'),
+  delp: d => { cfg.names.splice(+d.i, 1); store.set('hl-cfg', cfg); render(); },
+  addr: d => { const p = peers.find(x => x.peer === d.p); if (p) { cfg.names.push({ n: String(p.presence.n).slice(0, 18), peer: p.peer }); store.set('hl-cfg', cfg); pushState(); render(); } },
+  mode: d => { cfg.mode = d.k; store.set('hl-cfg', cfg); render(); },
+  num: d => { const lim = d.k === 'target' ? [3, 20] : [0, 5]; cfg[d.k] = Math.max(lim[0], Math.min(lim[1], cfg[d.k] + (+d.d))); store.set('hl-cfg', cfg); render(); },
+  timer: d => { cfg.timer = +d.k; store.set('hl-cfg', cfg); render(); },
+  pref: d => { pref = d.k; store.set('hl-serv', pref); render(); },
+  serv: () => {},
+  start: () => { unlockAudio(); newGame(); hostRoom(); },
+  draw: () => { unlockAudio(); draw(); },
+  slot: d => { const i = +d.i; if (S.phase === 'listen') place(i); else if (S.phase === 'placed' && stealer !== null) { addSteal(stealer, i); stealer = null; save(); render(); } },
+  unplace: () => { S.players.forEach((p, i) => { const n = S.steals.filter(s => s.p === i).length; p.tokens += n; }); S.steals = []; S.place = null; S.phase = 'listen'; stealer = null; save(); render(); },
+  steal: d => { stealer = stealer === +d.i ? null : +d.i; render(); },
+  named: d => { S.named[d.k] = !S.named[d.k]; save(); render(); },
+  reveal: () => reveal(), next: () => next(),
+  skip: () => { const a = active(); if (a.tokens < 1) return; a.tokens--; draw(); },
+  buy: () => { const a = active(); if (a.tokens < 3) return; a.tokens -= 3; a.cards.push(S.cur); sortTl(a.cards); S.res = { id: S.cur, ok: true, win: true, to: S.mode === 'coop' ? -1 : S.turn, bought: true, slot: null }; S.phase = 'reveal'; T.end = 0; confetti(); save(); render(); },
+  quit: () => modal(`<h3>Spiel beenden?</h3><p class="mut">Der aktuelle Spielstand geht verloren.</p><div class="row"><button class="btn p" data-a="quityes">Beenden</button><button class="btn" data-a="close">Weiterspielen</button></div>`),
+  quityes: () => { S = null; store.del('hl-game'); modal(''); pushState(); go('home'); },
+  again: () => { newGame(); },
+  tlall: () => modal(`<h3>Alle Zeitleisten</h3>${S.mode === 'coop' ? timelineStatic(S.coop.cards) : S.players.map(p => `<div style="width:100%"><b>${esc(p.n)}</b> <span class="mut small">${p.cards.length} Karten · ${p.tokens} Tokens</span>${timelineStatic(p.cards)}</div>`).join('')}<button class="btn" data-a="close">Schließen</button>`),
+  invite: async () => {
+    modal(`<h3>Familie einladen</h3><p class="mut">Verbinde …</p>`);
+    const r = await hostRoom();
+    const url = APPURL + '#room-' + code;
+    modal(`<h3>Familie einladen</h3>${r ? `<p>Mit der Handy-Kamera scannen oder Code eingeben:</p><div class="qr">${qrSvg(url)}</div><div class="code">${esc(code.toUpperCase())}</div><p class="mut small">Mitspielen live geht für alle, die bei Claude angemeldet sind und denen du die Seite über „Teilen“ freigegeben hast. Beigetretene erscheinen automatisch in der Spielerliste.</p>` : `<p>Live-Beitreten ist auf diesem Gerät gerade nicht verfügbar. Spielt einfach gemeinsam an diesem Handy – reihum weitergeben.</p>`}<button class="btn" data-a="close">Fertig</button>`);
+  },
+  close: () => modal(''),
+  rand: () => openCard(1 + Math.floor(Math.random() * SONGS.length)),
+  preveal: () => { if (P.confirm) { P.reveal = true; } else { P.confirm = true; setTimeout(() => { if (!P.reveal) { P.confirm = false; if (V === 'cards') render(); } }, 3000); } render(); },
+  ptimer: d => { unlockAudio(); T.end = Date.now() + (+d.k) * 1000; const v = $('#pv'); v && v.classList.add('on'); tickTimer(); },
+  rslot: d => {
+    const st = J.st; if (!st || !RM) return;
+    const myIdx = st.pl.findIndex(p => p[1] === myPeer);
+    const k = st.ph === 'listen' ? 'p' : 's';
+    RM.presence({ act: { t: st.tid, k, s: +d.i } }).catch(() => {});
+    if (k === 'p') { J.st = Object.assign({}, st, { ph: 'placed', pl0: +d.i }); }
+    else if (myIdx >= 0) { J.st = Object.assign({}, st, { stl: st.stl.concat([[myIdx, +d.i]]) }); }
+    render();
+  },
+  claim: d => { RM && RM.presence({ claim: +d.i }).catch(() => {}); }
+};
+function openCard(id) { if (!BY.has(id)) return; P = { id, reveal: false, confirm: false }; T.end = 0; try { history.replaceState(null, '', '#s' + id); } catch (e) {} go('cards'); }
+
+app.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const f = A[b.dataset.a]; if (f) { if (b.tagName !== 'A') e.preventDefault(); f(b.dataset); } });
+$('#modal').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a === 'close' && e.target.closest('[data-stop]') && !e.target.closest('button')) return; const f = A[b.dataset.a]; if (f) { e.preventDefault(); f(b.dataset); } });
+app.addEventListener('submit', e => {
+  e.preventDefault(); const id = e.target.id;
+  if (id === 'addp') { const v = $('#pname').value.trim().slice(0, 18); if (v) { cfg.names.push({ n: v }); store.set('hl-cfg', cfg); pushState(); render(); const i = $('#pname'); i && i.focus(); } }
+  if (id === 'numf') { openCard(parseInt($('#num').value, 10)); }
+  if (id === 'codef') { const c = $('#rc').value.trim().toLowerCase(); if (/^[a-z0-9]{4,6}$/.test(c)) { V = 'join'; code = c; render(); } }
+  if (id === 'joinf') { const n = $('#jn').value.trim().slice(0, 18); if (n) { J.name = n; store.set('hl-myname', n); joinRoom(code); } }
+});
+app.addEventListener('input', e => { if (e.target.id === 'q') $('#songs').innerHTML = listRows(e.target.value); });
+
+function route() {
+  const h = location.hash.slice(1);
+  let m;
+  if ((m = h.match(/^s(\d+)$/))) { P = { id: +m[1], reveal: false, confirm: false }; if (BY.has(+m[1])) return go('cards'); }
+  if ((m = h.match(/^room-([a-z0-9]{4,6})$/))) { code = m[1]; V = 'join'; return render(); }
+  render();
+}
+addEventListener('hashchange', route);
+route();
+if (S && S.phase !== 'over' && V === 'home') hostRoom();
+}
+</script>
+</body>
+</html>
